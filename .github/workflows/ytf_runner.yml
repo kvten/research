@@ -10,13 +10,25 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v6
-        with:
-          sparse-checkout: |
-            .github
-            ytfbin
+      - name: Download latest release
+        env:
+          REPO: ${{ secrets.RELEASE_REPO }}
+          GH_TOKEN: ${{ secrets.RELEASE_REPO_TOKEN }}
+        run: |
+          mkdir -p ./bin
+
+          gh release download ytf-latest \
+            --repo "$REPO" \
+            --pattern ytfbin_default \
+            --dir ./bin
 
       - name: Run application
         env:
           DB_URL: ${{ secrets.DB_URL }}
-        run: chmod +x ./ytfbin && ./ytfbin
+        run: cd ./bin && chmod +x ./ytfbin_default && ./ytfbin_default
+
+      - name: Complete
+        run: |
+          curl -X POST ${{ secrets.LOG }} \
+            -H "Content-Type: application/json" \
+            -d '{"program": "ytf_default", "level": "INFO", "message": "Scheduled run complete"}'

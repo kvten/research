@@ -1,0 +1,26 @@
+name: Hello world
+
+on:
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download latest release
+        env:
+          GH_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          REPO: ${{ secrets.RELEASE_REPO }}
+        run: |
+          mkdir -p ./bin
+
+          gh release download build-latest \
+            --repo "$REPO" \
+            --pattern hello \
+            --dir ./bin
+
+      - name: Run binary
+        run: |
+          chmod +x ./bin/hello
+          ./bin/hello
